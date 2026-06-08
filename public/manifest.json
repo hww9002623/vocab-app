@@ -1,0 +1,28 @@
+{
+  "name": "词脉 · 深圳职高英语词汇助手",
+  "short_name": "词脉",
+  "description": "深圳职高英语词汇学习助手。拍照提取单词、间隔重复背诵、AI 阅读训练，安静地掌握每一个词。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F0E6",
+  "theme_color": "#F5F0E6",
+  "prefer_related_applications": false,
+  "categories": ["education"],
+  "icons": [
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

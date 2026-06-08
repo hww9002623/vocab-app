@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>词脉 · 离线模式</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #F5F0E6;
+      color: #1A1815;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .container {
+      text-align: center;
+      max-width: 400px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 300;
+      margin-bottom: 1rem;
+    }
+    p {
+      font-size: 0.875rem;
+      color: #4A453E;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    button {
+      background: #1A1815;
+      color: #F5F0E6;
+      border: 1px solid #1A1815;
+      padding: 0.625rem 1.5rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #B14D2A; border-color: #B14D2A; }
+    .icon { font-size: 3rem; margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">📖</div>
+    <h1>当前处于离线状态</h1>
+    <p>
+      网络连接不可用。已缓存的页面仍可正常使用，但部分功能（如 AI 识别、阅读生成）需要联网。
+    </p>
+    <button onclick="window.location.reload()">重新连接</button>
+  </div>
+</body>
+</html>

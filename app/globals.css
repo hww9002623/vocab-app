@@ -1,0 +1,407 @@
+@import "tailwindcss";
+
+/* ────────────────────────────────────────────────────────────
+   词脉 — 深圳职高英语词汇助手
+   设计系统、排版与氛围。
+   ──────────────────────────────────────────────────────────── */
+
+@theme inline {
+  /* 纸色与墨色 — 温暖的学术色板 */
+  --color-paper: #F5F0E6;
+  --color-paper-deep: #EDE5D3;
+  --color-paper-soft: #FBF7EE;
+  --color-ink: #1A1815;
+  --color-ink-soft: #4A453E;
+  --color-ink-muted: #8B8680;
+  --color-rule: #1A1815;
+
+  /* 唯一的强调色 — 极少使用 */
+  --color-clay: #B14D2A;
+  --color-clay-deep: #8A3818;
+  --color-moss: #4A5D3A;
+  --color-saffron: #C28B2D;
+
+  /* state */
+  --color-mastered: #4A5D3A;
+  --color-learning: #C28B2D;
+  --color-new: #8B8680;
+
+  /* 字体 — 含 iOS / Android / Windows 中文回退链 */
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), "Iowan Old Style", "Apple Garamond", "Songti SC", "STSong", Georgia, serif;
+  --font-display: var(--font-instrument), "Iowan Old Style", "Songti SC", "STSong", Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", "Menlo", monospace;
+
+  /* 动画缓动 — 宁静，不跳跃 */
+  --ease-quiet: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ink: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-ink);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01", "ss02", "cv01", "cv11";
+    height: 100dvh;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* 真正的排版分割线 — 1px 发丝线 */
+  hr, .rule {
+    border: 0;
+    border-top: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
+  }
+
+  .rule-strong {
+    border-top-color: color-mix(in oklab, var(--color-ink) 28%, transparent);
+  }
+
+  /* 小型大写字母工具 — 用于杂志页眉 */
+  .smallcaps {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+
+  /* 序数标记 — 19世纪手册风格 */
+  .ordinal {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--color-ink-muted);
+  }
+
+  /* 首字下沉，用于单词定义 */
+  .dropcap::first-letter {
+    font-family: var(--font-serif);
+    font-size: 3.4em;
+    line-height: 0.85;
+    float: left;
+    padding: 0.05em 0.12em 0 0;
+    font-weight: 400;
+    color: var(--color-clay);
+  }
+
+  /* 纸张纹理 — 细腻的手工印刷质感 */
+  .grain {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-size: 200px 200px;
+    mix-blend-mode: multiply;
+  }
+
+  /* 焦点环 — 精致，非浏览器默认 */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+
+  /* === 暗色模式 === */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-paper: #1A1815;
+      --color-paper-deep: #252220;
+      --color-paper-soft: #201E1B;
+      --color-ink: #E8E2D6;
+      --color-ink-soft: #C4BDB0;
+      --color-ink-muted: #8B8680;
+      --color-rule: #E8E2D6;
+
+      --color-clay: #D4714E;
+      --color-clay-deep: #B14D2A;
+      --color-moss: #7A9A60;
+      --color-saffron: #D4A040;
+
+      --color-mastered: #7A9A60;
+      --color-learning: #D4A040;
+      --color-new: #8B8680;
+    }
+
+    body {
+      background: var(--color-paper);
+      color: var(--color-ink);
+    }
+
+    ::selection {
+      background: var(--color-ink);
+      color: var(--color-paper);
+    }
+  }
+
+  button, a, [role="button"], input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* 平静的长滚动 */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* 悬停时显示的下划线 — 如细心的边注 */
+  .link-quiet {
+    position: relative;
+    transition: color 320ms var(--ease-quiet);
+  }
+  .link-quiet::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 420ms var(--ease-quiet);
+  }
+  .link-quiet:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  /* 纸张叠加卡片 */
+  .card-paper {
+    background: var(--color-paper-soft);
+    border: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
+  }
+
+  /* 书籍装帧师设计的按钮 */
+  .btn-ink {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition: all 320ms var(--ease-quiet);
+    border: 1px solid var(--color-ink);
+  }
+  .btn-ink:hover {
+    background: var(--color-clay);
+    border-color: var(--color-clay);
+  }
+  .btn-ink:disabled {
+    background: var(--color-ink-muted);
+    border-color: var(--color-ink-muted);
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink);
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition: all 320ms var(--ease-quiet);
+    border: 1px solid color-mix(in oklab, var(--color-ink) 24%, transparent);
+  }
+  .btn-ghost:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+  }
+
+  /* === iPhone 安全区域 (iOS 11.0+, PWA safe-area-inset-*) === */
+  @supports (padding: max(0px)) {
+    .safe-area-top    { padding-top:    max(env(safe-area-inset-top),    0px); }
+    .safe-area-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+    .safe-area-left   { padding-left:   max(env(safe-area-inset-left),   0px); }
+    .safe-area-right  { padding-right:  max(env(safe-area-inset-right),  0px); }
+  }
+  .safe-pt { padding-top:    env(safe-area-inset-top); }
+  .safe-pb { padding-bottom: env(safe-area-inset-bottom); }
+  .safe-pl { padding-left:   env(safe-area-inset-left); }
+  .safe-pr { padding-right:  env(safe-area-inset-right); }
+
+  /* === 触屏优化 (iOS Safari 点击延迟与高亮) === */
+  .touch-manipulation {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .no-callout { -webkit-touch-callout: none; user-select: none; }
+  .no-select  { user-select: none; -webkit-user-select: none; }
+
+  /* === iOS 键盘弹出: dvh 跟随 visualViewport === */
+  /* 注意: 不要在 html/body 上加 overflow:hidden，iOS Safari 会吞掉触摸事件 */
+
+  /* === 移动端防溢出: 通过 wrapper div 控制，不影响触摸事件 === */
+  @media (max-width: 767px) {
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+  }
+
+  /* === 移动端优先: 按钮点击区 ≥ 44pt (Apple HIG) === */
+  @media (max-width: 767px) {
+    .btn-ink, .btn-ghost {
+      min-height: 44px;
+    }
+  }
+
+  /* 带中心符号的长水平分割线 — 如章节分隔 */
+  .ornament {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--color-ink-muted);
+  }
+  .ornament::before,
+  .ornament::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
+  }
+
+  /* 缓慢显现 */
+  .reveal {
+    animation: reveal 1100ms var(--ease-quiet) both;
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .reveal-1 { animation-delay: 80ms; }
+  .reveal-2 { animation-delay: 200ms; }
+  .reveal-3 { animation-delay: 340ms; }
+  .reveal-4 { animation-delay: 500ms; }
+  .reveal-5 { animation-delay: 680ms; }
+
+  /* 闪卡3D翻转 */
+  .flip-3d {
+    perspective: 1200px;
+  }
+  .flip-3d-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 700ms var(--ease-quiet);
+    transform-style: preserve-3d;
+  }
+  .flip-3d.flipped .flip-3d-inner {
+    transform: rotateY(180deg);
+  }
+  .flip-3d-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .flip-3d-back {
+    transform: rotateY(180deg);
+  }
+
+  /* 流式文本的闪烁光标 */
+  .caret::after {
+    content: "▍";
+    display: inline-block;
+    margin-left: 2px;
+    color: var(--color-clay);
+    animation: blink 1100ms steps(2) infinite;
+    font-weight: 300;
+  }
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    50.01%, 100% { opacity: 0; }
+  }
+}
+
+/* === 字号防 iOS Safari 聚焦缩放 (≥16px) === */
+input, textarea, select {
+  font-size: max(16px, 1rem);
+}
+
+/* === mobile-nav 基础样式 (仅在未被 Tailwind 覆盖时生效) === */
+.mobile-nav {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* === 移动端弹出框动画 === */
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.slide-up {
+  animation: slideUp 300ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.fade-in {
+  animation: fadeIn 200ms ease-out forwards;
+}
+
+/* === iPhone 横屏 (landscape) === */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* 横屏时让 MobileNav 改到屏幕左侧（窄条） */
+  .mobile-nav-landscape {
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    width: 4.5rem !important;
+    border-top: 0 !important;
+    border-right: 1px solid color-mix(in oklab, var(--color-ink) 20%, transparent);
+  }
+  .mobile-nav-landscape > ul {
+    flex-direction: column;
+    justify-content: space-around;
+    padding: 0.5rem 0;
+    height: 100%;
+  }
+  .mobile-nav-landscape .safe-pb {
+    padding-bottom: 0 !important;
+    padding-top: env(safe-area-inset-top);
+  }
+}
