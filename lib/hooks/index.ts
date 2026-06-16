@@ -4,6 +4,7 @@ export { useWordFilter } from "./use-word-filter";
 export type {
   TierFilter,
   StatusFilter,
+  ListFilter,
   UseWordFilterResult,
 } from "./use-word-filter";
 export { useStats } from "./use-stats";

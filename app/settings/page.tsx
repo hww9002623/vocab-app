@@ -10,8 +10,8 @@ import { DataManagement } from "./_components/DataManagement";
 
 const FALLBACK_AI_CONFIG: AIConfig = Object.freeze({
   baseUrl: "",
-  visionModel: "",
-  textModel: "",
+  imageModel: "",
+  chatModel: "",
   ttsModel: "",
   ttsVoice: "",
   enabled: true,

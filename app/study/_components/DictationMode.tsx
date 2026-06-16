@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Check, Volume2, X } from "lucide-react";
 import type { Word, AIConfig } from "@/types";
 import type { SM2Score } from "@/components/ui";
@@ -20,19 +20,20 @@ interface DictationModeProps {
   onExit: () => void;
 }
 
-export function DictationMode({ word, aiConfig, onScore, onAdvance, onExit }: DictationModeProps) {
+export const DictationMode = memo(function DictationMode({ word, aiConfig, onScore, onAdvance, onExit }: DictationModeProps) {
   const [input, setInput] = useState("");
   const [result, setResult] = useState<"correct" | "wrong" | null>(null);
-  const tts = useTTS(aiConfig);
+  const tts = useTTS();
 
   useEffect(() => {
     setInput("");
     setResult(null);
+    tts.stop();
   }, [word?.id]);
 
   const playAudio = useCallback(() => {
     if (word) void tts.speak(word.text);
-  }, [word, tts]);
+  }, [word?.text, tts]);
 
   if (!word) return null;
 
@@ -108,4 +109,4 @@ export function DictationMode({ word, aiConfig, onScore, onAdvance, onExit }: Di
       `}</style>
     </div>
   );
-}
+});

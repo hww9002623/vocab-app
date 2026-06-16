@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, Volume2, X } from "lucide-react";
 import type { Word, AIConfig } from "@/types";
 import type { SM2Score } from "@/components/ui";
@@ -31,21 +31,22 @@ function buildOptions(word: Word, pool: Word[]): string[] {
   );
 }
 
-export function QuizMode({ word, pool, aiConfig, onScore, onAdvance, onExit }: QuizModeProps) {
+export const QuizMode = memo(function QuizMode({ word, pool, aiConfig, onScore, onAdvance, onExit }: QuizModeProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [reveal, setReveal] = useState(false);
-  const tts = useTTS(aiConfig);
+  const tts = useTTS();
 
   const options = useMemo(() => (word ? buildOptions(word, pool) : []), [word, pool]);
 
   useEffect(() => {
     setSelected(null);
     setReveal(false);
+    tts.stop();
   }, [word?.id]);
 
   const playAudio = useCallback(() => {
     if (word) void tts.speak(word.text);
-  }, [word, tts]);
+  }, [word?.text, tts]);
 
   if (!word) return null;
 
@@ -117,4 +118,4 @@ export function QuizMode({ word, pool, aiConfig, onScore, onAdvance, onExit }: Q
       `}</style>
     </div>
   );
-}
+});

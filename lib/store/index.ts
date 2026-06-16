@@ -21,6 +21,8 @@ import { useSessionStore } from "./useSessionStore";
 import { useReadingStore } from "./useReadingStore";
 import { useAIConfigStore } from "./useAIConfigStore";
 import { useStatsStore } from "./useStatsStore";
+import { useCameraStore } from "./useCameraStore";
+import { useWordListStore } from "./useWordListStore";
 import { freshState } from "../srs/freshState";
 
 export { freshState };
@@ -28,7 +30,7 @@ export { freshState };
 // Re-export individual slices for advanced callers (tests,
 // future per-slice selectors). Pages should keep using
 // `useLexicon()`.
-export { useWordStore, useSessionStore, useReadingStore, useAIConfigStore, useStatsStore };
+export { useWordStore, useSessionStore, useReadingStore, useAIConfigStore, useStatsStore, useCameraStore, useWordListStore };
 
 export interface LexiconView {
   // state
@@ -38,6 +40,7 @@ export interface LexiconView {
   readings: ReturnType<typeof useReadingStore.getState>["readings"];
   readingSessions: ReturnType<typeof useSessionStore.getState>["readingSessions"];
   aiConfig: ReturnType<typeof useAIConfigStore.getState>["aiConfig"];
+  wordLists: ReturnType<typeof useWordListStore.getState>["wordLists"];
   hydrated: boolean;
 
   // word actions
@@ -59,11 +62,30 @@ export interface LexiconView {
   // ai config
   setAIConfig: ReturnType<typeof useAIConfigStore.getState>["setAIConfig"];
 
+  // word list actions
+  addWordList: ReturnType<typeof useWordListStore.getState>["addList"];
+  removeWordList: ReturnType<typeof useWordListStore.getState>["removeList"];
+
   // lifecycle
   hydrate: ReturnType<typeof useStatsStore.getState>["hydrate"];
   reset: ReturnType<typeof useStatsStore.getState>["reset"];
 }
 
+/**
+ * useLexicon — 向后兼容的组合 hook。
+ *
+ * ⚠️ 性能警告：这个 hook 订阅所有 store slice，任何状态变化都会
+ * 导致消费组件重渲染。新代码应该直接使用单个 store slice：
+ *
+ * ```typescript
+ * // 推荐：按需订阅
+ * const words = useWordStore((s) => s.words);
+ * const states = useWordStore((s) => s.wordStates);
+ * const updateState = useWordStore((s) => s.updateState);
+ * ```
+ *
+ * @deprecated 使用单个 store slice 替代
+ */
 export function useLexicon(): LexiconView {
   // Subscribe to every state field. Mirrors the pre-refactor
   // behavior: any state change re-renders the consumer.
@@ -73,12 +95,13 @@ export function useLexicon(): LexiconView {
   const readingSessions = useSessionStore((s) => s.readingSessions);
   const readings = useReadingStore((s) => s.readings);
   const aiConfig = useAIConfigStore((s) => s.aiConfig);
+  const wordLists = useWordListStore((s) => s.wordLists);
   const hydrated = useStatsStore((s) => s.hydrated);
 
-  // Actions live in the store object; pulling them from getState()
-  // outside the selector keeps them out of the dependency list and
-  // gives consumers stable references (Zustand actions never
-  // change identity after store init).
+  // Actions are stable references from getState() — they never change
+  // identity, so they don't need to be in the dependency array.
+  // However, we still memoize the entire object to maintain referential
+  // stability for consumers that destructure the return value.
   return useMemo<LexiconView>(
     () => ({
       words,
@@ -87,8 +110,10 @@ export function useLexicon(): LexiconView {
       readings,
       readingSessions,
       aiConfig,
+      wordLists,
       hydrated,
 
+      // Actions from getState() are stable — Zustand never recreates them
       addWords: useWordStore.getState().addWords,
       addWordState: useWordStore.getState().addWordState,
       updateState: useWordStore.getState().updateState,
@@ -103,9 +128,12 @@ export function useLexicon(): LexiconView {
 
       setAIConfig: useAIConfigStore.getState().setAIConfig,
 
+      addWordList: useWordListStore.getState().addList,
+      removeWordList: useWordListStore.getState().removeList,
+
       hydrate: useStatsStore.getState().hydrate,
       reset: useStatsStore.getState().reset,
     }),
-    [words, wordStates, sessions, readings, readingSessions, aiConfig, hydrated]
+    [words, wordStates, sessions, readings, readingSessions, aiConfig, wordLists, hydrated]
   );
 }

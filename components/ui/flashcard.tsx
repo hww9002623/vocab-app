@@ -30,12 +30,16 @@ export function Flashcard({ word, flipped, onFlip, onPlayAudio, className }: Fla
           onFlip();
         }
       }}
-      className={clsx("flip-3d cursor-pointer select-none", flipped && "flipped", className)}
-      style={{ minHeight: "280px" }}
+      className={clsx(
+        "flip-3d cursor-pointer select-none",
+        flipped && "flipped card-glow",
+        className
+      )}
+      style={{ minHeight: "320px" }}
     >
-      <div className="flip-3d-inner">
+      <div className="flip-3d-inner" style={{ minHeight: "320px" }}>
         {/* 正面 */}
-        <div className="flip-3d-face flex flex-col items-center justify-center border border-rule/20 bg-paper-soft p-12">
+        <div className="flip-3d-face flex flex-col items-center justify-center rounded-2xl border border-rule/20 bg-paper p-8 md:p-10 transition-shadow duration-300 hover:shadow-lg">
           {onPlayAudio ? (
             <button
               type="button"
@@ -43,27 +47,34 @@ export function Flashcard({ word, flipped, onFlip, onPlayAudio, className }: Fla
                 e.stopPropagation();
                 onPlayAudio();
               }}
-              className="mb-6 text-ink-muted hover:text-clay transition-colors"
+              className="mb-4 text-ink-muted hover:text-clay transition-colors"
               aria-label="播放发音"
             >
               <Volume2 size={20} />
             </button>
           ) : null}
-          <h2 className="font-serif text-4xl font-light">{word.text}</h2>
+          <h2 className="font-serif text-3xl md:text-4xl font-light text-center break-all max-w-full px-4">
+            {word.text}
+          </h2>
           {word.phonetic ? (
-            <span className="mt-3 font-mono text-sm text-ink-muted">{word.phonetic}</span>
+            <span className="mt-3 font-mono text-sm text-ink-muted text-center">{word.phonetic}</span>
           ) : null}
           {word.pos && word.pos.length > 0 ? (
-            <span className="mt-2 text-xs text-ink-muted">{word.pos.join(" / ")}</span>
+            <span className="mt-2 text-xs text-ink-muted text-center">{word.pos.join(" / ")}</span>
           ) : null}
-          <span className="mt-8 text-xs text-ink-muted opacity-50">点击翻面</span>
+          <span className="mt-auto pt-6 text-xs text-ink-muted opacity-50">点击翻面</span>
         </div>
         {/* 反面 */}
-        <div className="flip-3d-face flip-3d-back flex flex-col items-center justify-center border border-rule/20 bg-paper-deep p-12">
-          <h2 className="font-serif text-2xl mb-4">{word.text}</h2>
-          <p className="text-lg text-ink-soft mb-2">{word.definition}</p>
+        <div className="flip-3d-face flip-3d-back flex flex-col items-center justify-center rounded-2xl border border-rule/20 bg-ink p-8 md:p-10 text-paper">
+          <h2 className="font-serif text-3xl md:text-4xl font-light text-center break-all max-w-full px-4">
+            {word.text}
+          </h2>
+          {word.phonetic ? (
+            <span className="mt-3 font-mono text-sm text-paper/60 text-center">{word.phonetic}</span>
+          ) : null}
+          <p className="text-lg text-paper/90 mt-4 text-center break-words max-w-full px-4 leading-relaxed">{word.definition}</p>
           {word.example ? (
-            <p className="mt-4 text-sm italic text-ink-muted max-w-sm text-center">
+            <p className="mt-4 text-sm italic text-paper/60 max-w-xs text-center break-words px-4 leading-relaxed">
               &ldquo;{word.example}&rdquo;
             </p>
           ) : null}

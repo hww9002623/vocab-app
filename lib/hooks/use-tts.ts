@@ -1,49 +1,39 @@
 "use client";
 
-import { useCallback, useRef, useEffect } from "react";
-import { speak, stopSpeaking, playAITTS } from "@/lib/tts";
-import type { AIConfig } from "@/types";
+import { useCallback, useEffect } from "react";
+import { TTSManager } from "@/lib/tts";
+
+export interface TTSHook {
+  /** 播放发音。再次调用自动取消上一次。返回 true=成功，false=不可用。 */
+  speak: (text: string) => Promise<boolean>;
+  /** 停止当前播放 */
+  stop: () => void;
+}
 
 /**
- * useTTS — 智能 TTS 钩子。
+ * useTTS — TTS React Hook
  *
- * - 若传入 aiConfig 且 enabled & apiKey：调用 AI TTS（playAITTS）
- * - 否则：调用浏览器 SpeechSynthesis
- *
- * 内部用 ref 锁避免重复播放；组件卸载时自动停止。
+ * 每次调用 speak() 会自动取消前一次播放。
+ * 组件卸载时自动停止。
  */
-export function useTTS(aiConfig?: AIConfig | null) {
-  const lockedRef = useRef(false);
+export function useTTS(): TTSHook {
+  const tts = TTSManager.getInstance();
 
-  const speakText = useCallback(
-    async (text: string) => {
-      if (lockedRef.current) return;
-      lockedRef.current = true;
-      try {
-        // 服务端代理模式：只要有 aiConfig 且 enabled 就走 AI TTS
-        if (aiConfig?.enabled) {
-          await playAITTS(text, aiConfig);
-        } else {
-          await speak(text);
-        }
-      } finally {
-        lockedRef.current = false;
-      }
-    },
-    [aiConfig],
+  const speak = useCallback(
+    (text: string) => tts.speak(text),
+    [tts],
   );
 
   const stop = useCallback(() => {
-    stopSpeaking();
-    lockedRef.current = false;
-  }, []);
+    tts.stop();
+  }, [tts]);
 
+  // 组件卸载时停止播放
   useEffect(() => {
     return () => {
-      stopSpeaking();
-      lockedRef.current = false;
+      tts.stop();
     };
-  }, []);
+  }, [tts]);
 
-  return { speak: speakText, stop };
+  return { speak, stop };
 }

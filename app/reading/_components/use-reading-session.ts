@@ -5,6 +5,10 @@ import { useWordStore, useSessionStore, useReadingStore, useAIConfigStore } from
 import { useToast } from "@/components/ui";
 import { generateReadingPassage, generateQuestions } from "@/lib/ai";
 import { storage } from "@/lib/storage";
+
+function uid(): string {
+  try { return crypto.randomUUID(); } catch { return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`; }
+}
 import type {
   ReadingDifficulty,
   ReadingPassage,
@@ -125,7 +129,7 @@ export function useReadingSession() {
       );
 
       const newPassage: ReadingPassage = {
-        id: crypto.randomUUID(),
+        id: uid(),
         title: result.title,
         content: result.content,
         translation: result.translation,

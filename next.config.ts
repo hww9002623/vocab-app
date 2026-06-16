@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-  allowedDevOrigins: ["*.192.168.10.*"],
+  allowedDevOrigins: ["192.168.10.107", "192.168.10.105"],
   reactStrictMode: true,
 };
 

@@ -1,11 +1,10 @@
 // POST /api/ai/tts
-// Body: { text: string, voice?: string }
+// Body: { text: string }
 // Returns: { audioUrl: string }  (base64 data URL)
-// On unsupported: { error: "TTS not supported, use browser TTS" }
 
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { zhipuTTS, isZhipuConfigured, ZhipuError } from "@/lib/ai/zhipu";
+import { mimoTTS, isZhipuConfigured, ZhipuError } from "@/lib/ai/zhipu";
 import { checkAuth } from "@/lib/api-auth";
 
 export const runtime = "nodejs";
@@ -42,20 +41,22 @@ export async function POST(req: NextRequest) {
     }
     const { text, voice } = parsed.data;
 
-    const audio = await zhipuTTS({ text, voice, signal: ac.signal });
+    console.log(`[TTS] ▶ 请求发音: "${text}"`);
+
+    const audio = await mimoTTS({ text, voice, signal: ac.signal });
     const base64 = arrayBufferToBase64(audio);
-    return Response.json({ audioUrl: `data:audio/wav;base64,${base64}` });
+    const audioUrl = `data:audio/wav;base64,${base64}`;
+
+    console.log(`[TTS] ✓ 返回音频: "${text}" (${base64.length} chars)`);
+
+    return Response.json({ audioUrl });
   } catch (e: any) {
     if (e?.name === "AbortError") {
       return Response.json({ error: "Timeout" }, { status: 504 });
     }
-    // All TTS errors → graceful degradation to browser TTS
     const detail = e instanceof ZhipuError ? e.message : e?.message || "Unknown";
-    console.warn("[TTS] falling back to browser TTS:", detail);
-    return Response.json(
-      { error: "TTS not supported, use browser TTS", detail },
-      { status: 200 } // 200 so client treats as graceful degradation
-    );
+    console.warn("[TTS] ✗ 错误:", detail);
+    return Response.json({ error: "TTS failed", detail }, { status: 503 });
   } finally {
     clearTimeout(timer);
   }

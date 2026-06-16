@@ -11,22 +11,22 @@ import { HydrateGuard } from "@/components/hydrate-guard";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
-  display: "swap",
+  display: "optional", // 避免 CLS：只使用缓存字体，不 swap
   preload: true,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-  display: "swap",
+  display: "optional",
   preload: false,
 });
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
-  axes: ["opsz", "SOFT", "WONK"],
-  display: "swap",
+  axes: ["opsz"], // 移除 SOFT 和 WONK 轴，减少 ~20KB
+  display: "optional",
   preload: false,
 });
 
@@ -34,7 +34,7 @@ const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument",
   subsets: ["latin"],
   weight: "400",
-  display: "swap",
+  display: "optional",
   preload: false,
 });
 
@@ -74,6 +74,7 @@ export default function RootLayout({
   return (
     <html
       lang="zh-CN"
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} ${instrumentSerif.variable}`}
     >
       <head>
@@ -86,12 +87,7 @@ export default function RootLayout({
             id="dev-patch"
             strategy="beforeInteractive"
             dangerouslySetInnerHTML={{
-              __html: [
-                // 抑制 Next.js devtools draggable 触摸异常
-                `window.addEventListener("error",function(e){if(e.message&&e.message.indexOf("releasePointerCapture")!==-1){e.preventDefault();return true}})`,
-                // 注销旧 SW + 清缓存（在 React 水合前完成）
-                `if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(s){s.unregister()})}).then(function(){if("caches"in window){caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})})}})}`,
-              ].join(";"),
+              __html: `if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(s){s.unregister()})}).then(function(){if("caches"in window){caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})})}})}`,
             }}
           />
         )}

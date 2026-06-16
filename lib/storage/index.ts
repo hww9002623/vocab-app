@@ -17,6 +17,7 @@ import * as states from "./stateRepo";
 import * as sessions from "./sessionRepo";
 import * as config from "./configRepo";
 import * as readings from "./readingRepo";
+import * as wordLists from "./wordListRepo";
 import { exportAll, importAll, migrate, resetAll, BackupSchema } from "./importExport";
 export type { Backup } from "./importExport";
 
@@ -26,13 +27,14 @@ export const storage = {
   sessions,
   config,
   readings,
+  wordLists,
   exportAll,
   importAll,
   migrate,
   resetAll,
 } as const;
 
-export { words, states, sessions, config, readings };
+export { words, states, sessions, config, readings, wordLists };
 export { exportAll, importAll, migrate, resetAll, BackupSchema };
 
 // ── Legacy `db` shim ────────────────────────────────────────
@@ -74,6 +76,11 @@ export const db = {
   // ai config
   getAIConfig: config.get,
   setAIConfig: config.set,
+
+  // word lists
+  getWordLists: wordLists.getAll,
+  addWordList: wordLists.add,
+  removeWordList: wordLists.remove,
 
   // global
   exportAll,

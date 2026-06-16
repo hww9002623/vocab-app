@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import { useWordStore } from "@/lib/store";
+import { useWordStore, useWordListStore } from "@/lib/store";
 import { useHydration, useWordFilter } from "@/lib/hooks";
 import { LibraryImportButton } from "./_components/LibraryImportButton";
 import { LibraryFilters } from "./_components/LibraryFilters";
+import { WordListCards } from "./_components/WordListCards";
 import { WordList } from "./_components/WordList";
 
 export default function LibraryPage() {
@@ -12,10 +13,11 @@ export default function LibraryPage() {
   const words = useWordStore((s) => s.words);
   const states = useWordStore((s) => s.wordStates);
   const addToLibrary = useWordStore((s) => s.addToLibrary);
-  const { filtered, search, tier, status, setSearch, setTier, setStatus } = useWordFilter(
-    words,
-    states,
-  );
+  const wordLists = useWordListStore((s) => s.wordLists);
+  const {
+    filtered, search, tier, status, listId,
+    setSearch, setTier, setStatus, setListId,
+  } = useWordFilter(words, states);
 
   const stats = useMemo(() => {
     const all = Object.values(states);
@@ -41,6 +43,13 @@ export default function LibraryPage() {
           </div>
         </div>
       </header>
+
+      <WordListCards
+        wordLists={wordLists}
+        words={words}
+        activeListId={listId}
+        onSelect={setListId}
+      />
 
       <LibraryFilters
         search={search}

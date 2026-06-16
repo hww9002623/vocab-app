@@ -27,6 +27,7 @@ const ResponseSchema = z.object({
   words: z.array(
     z.object({
       word: z.string(),
+      phonetic: z.string().optional(),
       pos: z.string().optional(),
       definition: z.string(),
     })
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
     const { image, text } = parsed.data;
     const isImage = !!image;
 
-    const model = isImage ? "glm-4.6v" : "glm-4.5-air";
+    const model = "mimo-v2.5";
     const systemPrompt = isImage
       ? EXTRACT_WORDS_FROM_IMAGE_PROMPT
       : EXTRACT_WORDS_FROM_TEXT_PROMPT;

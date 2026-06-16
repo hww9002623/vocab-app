@@ -18,17 +18,18 @@ import { useWordStore } from "./useWordStore";
 import { useSessionStore } from "./useSessionStore";
 import { useReadingStore } from "./useReadingStore";
 import { useAIConfigStore } from "./useAIConfigStore";
+import { useWordListStore } from "./useWordListStore";
 import { BUILTIN_WORDS } from "../vocabulary";
 import { freshState } from "../srs/freshState";
-import type { AIConfig, Word, WordState, StudySession, ReadingPassage, ReadingSession } from "@/types";
+import type { AIConfig, Word, WordState, WordListMeta, StudySession, ReadingPassage, ReadingSession } from "@/types";
 
 export const defaultAIConfig: AIConfig = {
-  baseUrl: "https://api.openai.com/v1",
+  baseUrl: "",
   apiKey: "",
-  visionModel: "gpt-4o-mini",
-  textModel: "gpt-4o-mini",
-  ttsModel: "tts-1",
-  ttsVoice: "alloy",
+  imageModel: "",
+  chatModel: "",
+  ttsModel: "",
+  ttsVoice: "",
   enabled: false,
 };
 
@@ -58,8 +59,9 @@ export const useStatsStore = create<StatsSlice>((set, get) => ({
       let readings: ReadingPassage[] = [];
       let readingSessions: ReadingSession[] = [];
       let aiConfig: AIConfig | null = null;
+      let wordLists: Record<string, WordListMeta> = {};
       try {
-        [stored, states, sessions, readings, readingSessions, aiConfig] =
+        [stored, states, sessions, readings, readingSessions, aiConfig, wordLists] =
           await Promise.all([
             storage.words.getAll(),
             storage.states.getAll(),
@@ -67,6 +69,7 @@ export const useStatsStore = create<StatsSlice>((set, get) => ({
             storage.readings.getAll(),
             storage.readings.getAllReadingSessions(),
             storage.config.get(),
+            storage.wordLists.getAll(),
           ]);
       } catch (e) {
         console.warn("[hydrate] IndexedDB unavailable, using built-in words", e);
@@ -83,15 +86,13 @@ export const useStatsStore = create<StatsSlice>((set, get) => ({
 
       // Lazy-init missing states.
       const ensured: Record<string, WordState> = { ...states };
-      let mutated = false;
-      for (const id of Object.keys(words)) {
-        if (!ensured[id]) {
-          ensured[id] = freshState(id);
-          mutated = true;
-        }
-      }
       try {
-        if (mutated) await storage.states.setAll(ensured);
+        for (const id of Object.keys(words)) {
+          if (!ensured[id]) {
+            ensured[id] = freshState(id);
+            await storage.states.upsertOne(ensured[id]);
+          }
+        }
       } catch (e) {
         console.warn("[hydrate] failed to persist initial states", e);
       }
@@ -104,6 +105,7 @@ export const useStatsStore = create<StatsSlice>((set, get) => ({
       useSessionStore.getState().setReadingSessions(readingSessions);
       useReadingStore.getState().setReadings(readings);
       useAIConfigStore.getState().setAIConfigState(aiConfig ?? defaultAIConfig);
+      useWordListStore.getState().setWordLists(wordLists);
 
       set({ hydrated: true });
     } finally {
@@ -120,6 +122,7 @@ export const useStatsStore = create<StatsSlice>((set, get) => ({
     useReadingStore.getState().setReadings([]);
     useReadingStore.getState().setQuestionSets({});
     useAIConfigStore.getState().setAIConfigState(defaultAIConfig);
+    useWordListStore.getState().setWordLists({});
     set({ hydrated: true });
   },
 }));

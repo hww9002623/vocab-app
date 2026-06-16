@@ -27,7 +27,7 @@ export function ScoreButtons({ onScore, className, options }: ScoreButtonsProps)
   const list = options ?? DEFAULT_OPTIONS;
   return (
     <div className={clsx("flex flex-wrap justify-center gap-2", className)}>
-      {list.map(({ score, label }) => {
+      {list.map(({ score, label }, i) => {
         const negative = score < 3;
         return (
           <button
@@ -35,11 +35,16 @@ export function ScoreButtons({ onScore, className, options }: ScoreButtonsProps)
             type="button"
             onClick={() => onScore(score)}
             className={clsx(
-              "px-4 py-2 text-xs transition-colors",
+              "px-5 py-3 sm:px-4 sm:py-2 text-sm sm:text-xs font-medium transition-all ripple-effect min-h-[44px]",
               negative
-                ? "border border-rule/30 text-ink-muted hover:bg-ink hover:text-paper"
-                : "bg-ink text-paper hover:bg-clay",
+                ? "border border-rule/30 text-ink-muted hover:bg-ink hover:text-paper active:bg-ink active:text-paper"
+                : "bg-ink text-paper hover:bg-clay hover:scale-105 active:bg-clay active:scale-105",
             )}
+            style={{
+              animationDelay: `${i * 80}ms`,
+              opacity: 0,
+              animation: `slide-in-up 400ms var(--ease-quiet) ${i * 80}ms forwards`,
+            }}
           >
             {label}
           </button>

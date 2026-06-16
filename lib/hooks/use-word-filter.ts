@@ -5,15 +5,18 @@ import type { Word, WordState, WordTier, WordStatus } from "@/types";
 
 export type TierFilter = "all" | WordTier;
 export type StatusFilter = "all" | WordStatus;
+export type ListFilter = "all" | "builtin" | string; // "builtin" = no listId, string = specific listId
 
 export interface UseWordFilterResult {
   filtered: Word[];
   search: string;
   tier: TierFilter;
   status: StatusFilter;
+  listId: ListFilter;
   setSearch: (v: string) => void;
   setTier: (v: TierFilter) => void;
   setStatus: (v: StatusFilter) => void;
+  setListId: (v: ListFilter) => void;
   reset: () => void;
 }
 
@@ -32,9 +35,18 @@ export function useWordFilter(
   const [search, setSearch] = useState("");
   const [tier, setTier] = useState<TierFilter>("all");
   const [status, setStatus] = useState<StatusFilter>("all");
+  const [listId, setListId] = useState<ListFilter>("all");
 
   const filtered = useMemo(() => {
     let list: Word[] = Object.values(words);
+
+    // List filter: "builtin" = no listId, specific string = match listId
+    if (listId === "builtin") {
+      list = list.filter((w) => !w.listId);
+    } else if (listId !== "all") {
+      list = list.filter((w) => w.listId === listId);
+    }
+
     if (search) {
       const q = search.toLowerCase();
       list = list.filter(
@@ -53,20 +65,23 @@ export function useWordFilter(
       });
     }
     return list.sort((a, b) => a.text.localeCompare(b.text));
-  }, [words, states, search, tier, status]);
+  }, [words, states, search, tier, status, listId]);
 
   return {
     filtered,
     search,
     tier,
     status,
+    listId,
     setSearch,
     setTier,
     setStatus,
+    setListId,
     reset: () => {
       setSearch("");
       setTier("all");
       setStatus("all");
+      setListId("all");
     },
   };
 }

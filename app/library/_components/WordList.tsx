@@ -39,7 +39,10 @@ export function WordList({ words, states, onAdd }: WordListProps) {
         {shown.map((w, i) => {
           const s = states[w.id];
           return (
-            <li key={w.id} className="flex items-baseline gap-3 border-b border-rule/15 py-3 min-w-0">
+            <li
+              key={w.id}
+              className="stagger-item flex items-baseline gap-3 border-b border-rule/15 py-3 min-w-0"
+            >
               <span className="ordinal w-6 text-right shrink-0 text-xs md:w-8 md:text-sm">{offset + i + 1}.</span>
               <div className="flex-1 min-w-0 overflow-hidden">
                 <div className="flex items-baseline gap-2 min-w-0">
@@ -54,12 +57,12 @@ export function WordList({ words, states, onAdd }: WordListProps) {
                 <p className="text-xs md:text-sm text-ink-soft mt-0.5 truncate">{w.definition}</p>
               </div>
               {s?.addedToLibrary ? (
-                <Check size={14} className="text-mastered" />
+                <Check size={14} className="text-mastered bounce-in" />
               ) : (
                 <button
                   type="button"
                   onClick={() => onAdd(w.id)}
-                  className="text-ink-muted hover:text-clay transition-colors"
+                  className="text-ink-muted hover:text-clay transition-colors ripple-effect"
                   title="加入学习计划"
                   aria-label="加入学习计划"
                 >
@@ -71,12 +74,12 @@ export function WordList({ words, states, onAdd }: WordListProps) {
         })}
       </ul>
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-4 py-6 text-sm text-ink-muted">
-          <button type="button" onClick={prev} disabled={page === 0} className="disabled:opacity-30 hover:text-ink">
+        <div className="flex items-center justify-center gap-4 py-6 text-sm text-ink-muted fade-in">
+          <button type="button" onClick={prev} disabled={page === 0} className="disabled:opacity-30 hover:text-ink ripple-effect">
             <ChevronLeft size={16} />
           </button>
-          <span>{page + 1} / {totalPages}</span>
-          <button type="button" onClick={next} disabled={page >= totalPages - 1} className="disabled:opacity-30 hover:text-ink">
+          <span className="count-up">{page + 1} / {totalPages}</span>
+          <button type="button" onClick={next} disabled={page >= totalPages - 1} className="disabled:opacity-30 hover:text-ink ripple-effect">
             <ChevronRight size={16} />
           </button>
         </div>

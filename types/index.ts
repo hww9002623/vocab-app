@@ -20,6 +20,13 @@ export interface Word {
   source: WordSource;
   tier: WordTier;
   createdAt: number;
+  listId?: string;       // word list this word belongs to (undefined = builtin)
+}
+
+export interface WordListMeta {
+  id: string;            // e.g. "list_1718000000000"
+  name: string;          // user-visible label, e.g. "拍照识别 6/11"
+  createdAt: number;
 }
 
 export interface WordState {
@@ -55,8 +62,8 @@ export interface StudySession {
 export interface AIConfig {
   baseUrl: string;
   apiKey: string;
-  visionModel: string;
-  textModel: string;
+  imageModel: string;
+  chatModel: string;
   ttsModel: string;
   ttsVoice: string;
   enabled: boolean;
@@ -112,6 +119,7 @@ export interface ReadingSession {
 
 export interface ExtractedWord {
   word: string;
+  phonetic?: string;
   pos?: string;
   definition: string;
 }

@@ -23,20 +23,21 @@ interface StatCardProps {
  */
 export function StatCard({ label, value, icon: Icon, trend, className }: StatCardProps) {
   return (
-    <div className={clsx("bg-paper p-5", className)}>
+    <div className={clsx("bg-paper p-5 card-float", className)}>
       <div className="flex items-center justify-between mb-2">
         <div className="smallcaps">{label}</div>
         {Icon ? <Icon size={14} strokeWidth={1.4} className="text-ink-muted" /> : null}
       </div>
-      <div className="font-serif text-3xl font-light">{value}</div>
+      <div className="font-serif text-3xl font-light count-up">{value}</div>
       {trend ? (
         <div
           className={clsx(
-            "mt-1 text-[10px] tracking-wide",
+            "mt-1 text-[10px] tracking-wide count-up",
             trend.direction === "up" && "text-mastered",
             trend.direction === "down" && "text-clay",
             trend.direction === "flat" && "text-ink-muted",
           )}
+          style={{ animationDelay: "200ms" }}
         >
           {trend.direction === "up" ? "↑ " : trend.direction === "down" ? "↓ " : "→ "}
           {trend.value}

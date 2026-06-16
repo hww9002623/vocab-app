@@ -25,8 +25,12 @@ export function AIConfigForm({ enabled, onChange }: AIConfigFormProps) {
         若你希望完全关闭 AI 相关功能，可在下方禁用。
       </p>
 
-      <div
-        className="flex items-center justify-between border border-rule/20 bg-paper-soft p-4 cursor-pointer active:bg-paper-deep transition-colors rounded-lg"
+      <button
+        type="button"
+        role="switch"
+        aria-checked={enabled}
+        aria-label="切换 AI 启用状态"
+        className="flex w-full items-center justify-between border border-rule/20 bg-paper-soft p-4 cursor-pointer active:bg-paper-deep transition-colors rounded-lg text-left"
         onClick={toggle}
       >
         <div>
@@ -35,26 +39,21 @@ export function AIConfigForm({ enabled, onChange }: AIConfigFormProps) {
             {enabled ? "AI 已启用，可使用拍照识词与阅读训练。" : "AI 已关闭，相关功能不可用。"}
           </p>
         </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={enabled}
-          aria-label="切换 AI 启用状态"
-          onClick={(e) => e.stopPropagation()}
+        <span
+          aria-hidden="true"
           className={
-            "relative inline-flex h-7 w-12 items-center rounded-full transition-colors " +
+            "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors " +
             (enabled ? "bg-clay" : "bg-rule/30")
           }
         >
           <span
-            aria-hidden="true"
             className={
               "inline-block h-5 w-5 transform rounded-full bg-paper shadow-sm transition-transform " +
               (enabled ? "translate-x-6" : "translate-x-1")
             }
           />
-        </button>
-      </div>
+        </span>
+      </button>
 
       <p className="mt-3 text-xs text-ink-soft">
         如遇 AI 调用失败，请联系部署方检查服务端配置。

@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     const { passage } = parsed.data;
 
     const content = await zhipuChat({
-      model: "glm-4.5-air",
+      model: "mimo-v2.5",
       messages: [
         { role: "system", content: GENERATE_QUESTIONS_PROMPT },
         { role: "user", content: `文章:\n${passage}\n\n请生成题目:` },

@@ -5,30 +5,46 @@
 // `WordState` records track the SM-2 progress of each word plus
 // book-keeping flags (`addedToLibrary`, `inErrorBook`). The map is
 // keyed by `wordId` (which is a 1:1 with `Word.id`).
+//
+// Performance: Single-record operations (getOne/upsertOne/update) use
+// per-word keys (`lex.state.<wordId>`) instead of reading/writing the
+// entire map. The legacy map key (`lex.states`) is still maintained
+// for backwards compatibility with batch operations (getAll/setAll).
 
 import type { WordState } from "@/types";
 import { localforage } from "./localforage";
-import { KEYS } from "./keys";
+import { KEYS, stateKey } from "./keys";
 
 type StateMap = Record<string, WordState>;
 
+/**
+ * Get all states as a map.
+ *
+ * ⚠️ This reads the entire state map from IndexedDB. Prefer single-record
+ * operations (getOne/upsertOne/update) when possible.
+ */
 export async function getAll(): Promise<StateMap> {
   return (await localforage.getItem<StateMap>(KEYS.states)) ?? {};
 }
 
+/**
+ * Set all states (bulk overwrite).
+ *
+ * ⚠️ This writes the entire state map to IndexedDB. Prefer single-record
+ * operations (upsertOne/update) when possible.
+ */
 export async function setAll(states: StateMap): Promise<void> {
   await localforage.setItem(KEYS.states, states);
 }
 
+/** Get a single word state by wordId. */
 export async function getOne(wordId: string): Promise<WordState | undefined> {
-  const all = await getAll();
-  return all[wordId];
+  return (await localforage.getItem<WordState>(stateKey(wordId))) ?? undefined;
 }
 
+/** Upsert a single word state. */
 export async function upsertOne(state: WordState): Promise<void> {
-  const all = await getAll();
-  all[state.wordId] = state;
-  await setAll(all);
+  await localforage.setItem(stateKey(state.wordId), state);
 }
 
 /**
@@ -40,12 +56,10 @@ export async function update(
   wordId: string,
   patch: Partial<WordState>
 ): Promise<WordState | undefined> {
-  const all = await getAll();
-  const cur = all[wordId];
+  const cur = await getOne(wordId);
   if (!cur) return undefined;
   const next: WordState = { ...cur, ...patch };
-  all[wordId] = next;
-  await setAll(all);
+  await localforage.setItem(stateKey(wordId), next);
   return next;
 }
 
@@ -57,15 +71,11 @@ export async function batchUpdate(
   patches: Array<{ wordId: string; patch: Partial<WordState> }>
 ): Promise<void> {
   if (patches.length === 0) return;
-  const all = await getAll();
-  let mutated = false;
   for (const { wordId, patch } of patches) {
-    const cur = all[wordId];
+    const cur = await getOne(wordId);
     if (!cur) continue;
-    all[wordId] = { ...cur, ...patch };
-    mutated = true;
+    await localforage.setItem(stateKey(wordId), { ...cur, ...patch });
   }
-  if (mutated) await setAll(all);
 }
 
 // ── error book ─────────────────────────────────────────────

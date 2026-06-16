@@ -14,6 +14,10 @@ import { DictationMode } from "./_components/DictationMode";
 
 const BATCH_SIZE = 10; // 每次学习 10 个单词
 
+function uid(): string {
+  try { return crypto.randomUUID(); } catch { return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`; }
+}
+
 export default function StudyPage() {
   useHydration();
   const words = useWordStore((s) => s.words);
@@ -53,7 +57,7 @@ export default function StudyPage() {
       setQueue(batch);
       setIdx(0);
       setCorrect(0);
-      setSessionId(crypto.randomUUID());
+      setSessionId(uid());
       setStartTime(Date.now());
     },
     [studyWords, batchOffset],
@@ -68,7 +72,7 @@ export default function StudyPage() {
       setQueue(batch);
       setIdx(0);
       setCorrect(0);
-      setSessionId(crypto.randomUUID());
+      setSessionId(uid());
       setStartTime(Date.now());
     },
     [studyWords],
@@ -118,7 +122,7 @@ export default function StudyPage() {
         setQueue(nextBatch);
         setIdx(0);
         setCorrect(0);
-        setSessionId(crypto.randomUUID());
+        setSessionId(uid());
         setStartTime(Date.now());
       } else {
         // 所有单词学完

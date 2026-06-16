@@ -25,7 +25,7 @@ const MODES: ModeItem[] = [
 export function ModeSelector({ wordCount, onSelect }: ModeSelectorProps) {
   return (
     <>
-      <header className="mb-12 reveal">
+      <header className="mb-12 fade-in">
         <div className="smallcaps mb-4">学习</div>
         <h1 className="font-serif text-3xl font-light">选择学习方式</h1>
         <p className="mt-3 max-w-md text-sm text-ink-muted">
@@ -33,12 +33,12 @@ export function ModeSelector({ wordCount, onSelect }: ModeSelectorProps) {
         </p>
       </header>
       <div className="max-w-lg space-y-4">
-        {MODES.map((item) => (
+        {MODES.map((item, i) => (
           <button
             type="button"
             key={item.mode}
             onClick={() => onSelect(item.mode)}
-            className="group flex w-full items-start gap-4 border border-rule/20 bg-paper-soft p-5 text-left transition-colors hover:border-ink/30 hover:bg-paper-deep/50 reveal reveal-1"
+            className="stagger-item group flex w-full items-start gap-4 border border-rule/20 bg-paper-soft p-5 text-left transition-all hover:border-ink/30 hover:bg-paper-deep/50 hover:scale-[1.02] ripple-effect"
           >
             <span className="font-serif text-sm italic text-ink-muted">{item.glyph}</span>
             <div className="flex-1">

@@ -78,40 +78,84 @@ export function CameraView({ active, onCapture, onCancel }: CameraViewProps) {
         className="hidden"
       />
 
-      {/* Preview area */}
-      {preview ? (
-        <div className="mb-4">
-          <img
-            src={preview}
-            alt="拍摄预览"
-            className="w-full border border-rule/40"
-          />
-        </div>
-      ) : (
-        <div
-          className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed border-rule/40 bg-paper-deep/30 cursor-pointer active:bg-paper-deep/50 transition-colors"
-          onClick={triggerCamera}
-        >
-          <Camera size={48} strokeWidth={1} className="text-ink-muted mb-4" />
-          <p className="text-sm text-ink-muted">点击调用相机拍照</p>
-          <p className="text-xs text-ink-muted mt-2">支持拍照或从相册选择</p>
-        </div>
-      )}
+      {/* 取景框区域 */}
+      <div className="relative mb-6">
+        {preview ? (
+          /* 拍摄预览 */
+          <div className="relative">
+            <img
+              src={preview}
+              alt="拍摄预览"
+              className="w-full rounded-2xl object-cover"
+              style={{ maxHeight: "400px" }}
+            />
+            {/* 角落标记 */}
+            <div className="pointer-events-none absolute inset-3">
+              <span className="absolute top-0 left-0 h-5 w-5 border-t-2 border-l-2 border-clay" />
+              <span className="absolute top-0 right-0 h-5 w-5 border-t-2 border-r-2 border-clay" />
+              <span className="absolute bottom-0 left-0 h-5 w-5 border-b-2 border-l-2 border-clay" />
+              <span className="absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-clay" />
+            </div>
+            {/* 已拍摄指示 */}
+            <div className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-leaf/90 px-2.5 py-1 text-xs text-white">
+              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+              已拍摄
+            </div>
+          </div>
+        ) : (
+          /* 取景框占位 */
+          <div
+            className="flex w-full items-center justify-center rounded-2xl bg-ink/[0.03] cursor-pointer active:bg-ink/[0.06] transition-colors"
+            style={{ aspectRatio: "3/4", maxHeight: "400px" }}
+            onClick={triggerCamera}
+          >
+            <div className="text-center text-ink-muted">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink/15">
+                <Camera size={28} strokeWidth={1.5} className="text-ink/30" />
+              </div>
+              <p className="text-sm">将课本页面放入取景框内</p>
+              <p className="text-xs text-ink-muted/60 mt-1.5">点击任意位置调用摄像头</p>
+            </div>
+          </div>
+        )}
 
-      <div className="mt-4 flex gap-3">
-        <Button onClick={triggerCamera} leftIcon={<Camera size={16} strokeWidth={1.5} />}>
-          {preview ? "重新拍摄" : "拍照"}
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setPreview(null);
-            onCancel();
-          }}
-          leftIcon={<X size={16} strokeWidth={1.5} />}
+        {/* 引导线（始终显示） */}
+        <div className="pointer-events-none absolute inset-3 rounded-xl border border-ink/10" />
+        {/* 角落标记（无预览时显示） */}
+        {!preview && (
+          <div className="pointer-events-none absolute inset-3">
+            <span className="absolute top-0 left-0 h-6 w-6 border-t-2 border-l-2 border-clay" />
+            <span className="absolute top-0 right-0 h-6 w-6 border-t-2 border-r-2 border-clay" />
+            <span className="absolute bottom-0 left-0 h-6 w-6 border-b-2 border-l-2 border-clay" />
+            <span className="absolute bottom-0 right-0 h-6 w-6 border-b-2 border-r-2 border-clay" />
+          </div>
+        )}
+      </div>
+
+      {/* 拍照按钮 */}
+      <div className="flex justify-center">
+        <button
+          type="button"
+          onClick={triggerCamera}
+          className="flex h-16 w-16 items-center justify-center rounded-full bg-clay text-white shadow-lg shadow-clay/30 transition-transform active:scale-90"
         >
-          取消
-        </Button>
+          <Camera size={28} strokeWidth={1.5} />
+        </button>
+      </div>
+
+      <div className="mt-4 flex justify-center gap-3">
+        {preview && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setPreview(null);
+              onCancel();
+            }}
+            leftIcon={<X size={16} strokeWidth={1.5} />}
+          >
+            取消
+          </Button>
+        )}
       </div>
     </div>
   );

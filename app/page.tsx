@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
 import { useWordStore, useSessionStore, useStatsStore } from "@/lib/store";
 import { Camera, BookOpen, GraduationCap, RefreshCw, BookText, ArrowRight } from "lucide-react";
@@ -10,11 +9,6 @@ export default function HomePage() {
   const states = useWordStore((s) => s.wordStates);
   const sessions = useSessionStore((s) => s.sessions);
   const hydrated = useStatsStore((s) => s.hydrated);
-  const hydrate = useStatsStore((s) => s.hydrate);
-
-  useEffect(() => {
-    hydrate();
-  }, [hydrate]);
 
   const totalWords = Object.keys(words).length;
   const masteredCount = Object.values(states).filter(
@@ -64,7 +58,7 @@ export default function HomePage() {
       icon: RefreshCw,
       glyph: "伍",
     },
-  ];
+  ] as const;
 
   return (
     <>
@@ -83,16 +77,20 @@ export default function HomePage() {
         </header>
 
         {/* stats row */}
-        <div className="mb-12 grid grid-cols-2 gap-px bg-rule/20 reveal reveal-1 md:mb-20">
+        <div className="mb-12 grid grid-cols-2 gap-px bg-rule/20 md:mb-20">
           {[
             { label: "词库总量", value: totalWords },
             { label: "已掌握", value: masteredCount },
             { label: "待复习", value: reviewCount },
             { label: "今日学习", value: todayWords },
-          ].map((item) => (
-            <div key={item.label} className="bg-paper p-5">
+          ].map((item, i) => (
+            <div
+              key={item.label}
+              className="bg-paper p-5 card-float"
+              style={{ animationDelay: `${i * 100}ms` }}
+            >
               <div className="smallcaps mb-2">{item.label}</div>
-              <div className="font-serif text-3xl font-light">{item.value}</div>
+              <div className="font-serif text-3xl font-light count-up">{item.value}</div>
             </div>
           ))}
         </div>

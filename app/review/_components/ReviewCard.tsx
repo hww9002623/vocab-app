@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Volume2 } from "lucide-react";
 import { Flashcard, ScoreButtons } from "@/components/ui";
 import type { SM2Score } from "@/components/ui";
@@ -20,14 +20,15 @@ interface ReviewCardProps {
   onExit: () => void;
 }
 
-export function ReviewCard({ word, aiConfig, onScore, onAdvance, onExit }: ReviewCardProps) {
+export const ReviewCard = memo(function ReviewCard({ word, aiConfig, onScore, onAdvance, onExit }: ReviewCardProps) {
   const [flipped, setFlipped] = useState(false);
   const [reveal, setReveal] = useState(false);
-  const tts = useTTS(aiConfig);
+  const tts = useTTS();
 
   useEffect(() => {
     setFlipped(false);
     setReveal(false);
+    tts.stop();
   }, [word.id]);
 
   const playAudio = useCallback(() => {
@@ -40,12 +41,12 @@ export function ReviewCard({ word, aiConfig, onScore, onAdvance, onExit }: Revie
   };
 
   return (
-    <div className="reveal">
+    <div className="fade-in">
       <div className="mb-6 flex items-center justify-between text-xs text-ink-muted">
-        <button type="button" onClick={onExit} className="flex items-center gap-1 hover:text-ink">
+        <button type="button" onClick={onExit} className="flex items-center gap-1 hover:text-ink ripple-effect min-h-[44px] min-w-[44px] px-3">
           <ArrowLeft size={12} /> 退出
         </button>
-        <button type="button" onClick={playAudio} className="flex items-center gap-1 hover:text-clay">
+        <button type="button" onClick={playAudio} className="flex items-center gap-1 hover:text-clay ripple-effect min-h-[44px] min-w-[44px] px-3">
           <Volume2 size={14} /> 听发音
         </button>
       </div>
@@ -66,7 +67,7 @@ export function ReviewCard({ word, aiConfig, onScore, onAdvance, onExit }: Revie
             <span className="text-xs text-ink-muted">下一题…</span>
           </div>
         ) : (
-          <ScoreButtons onScore={handleScore} className="reveal" />
+          <ScoreButtons onScore={handleScore} className="bounce-in" />
         )}
       </div>
 
@@ -81,4 +82,4 @@ export function ReviewCard({ word, aiConfig, onScore, onAdvance, onExit }: Revie
       `}</style>
     </div>
   );
-}
+});

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "WebSearch",
+      "WebFetch(domain:api.xiaomimimo.com)",
+      "Bash(npx next *)",
+      "Bash(node *)",
+      "mcp__powershell-mcp__powershell_command",
+      "Bash(npx tsc *)",
+      "Bash(cmd *)",
+      "mcp__windows-mcp__PowerShell"
+    ]
+  }
+}

@@ -42,9 +42,22 @@ export default function CameraPage() {
       ) : null}
 
       {s.loading ? (
-        <div className="flex flex-col items-center gap-4 py-20 reveal">
-          <Loader2 size={32} strokeWidth={1.5} className="animate-spin text-clay" />
-          <p className="text-sm text-ink-soft">AI 正在识别页面内容...</p>
+        <div className="flex flex-col items-center gap-6 py-20 fade-in">
+          {/* 脉冲光环效果 */}
+          <div className="relative">
+            <div className="absolute inset-0 rounded-full bg-clay/20 pulse-ring" />
+            <Loader2 size={32} strokeWidth={1.5} className="spin-glow text-clay relative z-10" />
+          </div>
+          <div className="text-center">
+            <p className="text-sm text-ink-soft font-medium">AI 正在识别页面内容...</p>
+            <p className="text-xs text-ink-muted mt-2">请稍候，正在分析图片中的文字</p>
+          </div>
+          {/* 骨架屏预览 */}
+          <div className="w-full max-w-md mt-8 space-y-3">
+            <div className="h-4 shimmer rounded" />
+            <div className="h-4 shimmer rounded w-3/4" />
+            <div className="h-4 shimmer rounded w-1/2" />
+          </div>
         </div>
       ) : null}
 

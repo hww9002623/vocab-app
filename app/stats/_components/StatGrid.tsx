@@ -41,9 +41,15 @@ export function StatGrid({
   ];
 
   return (
-    <div className="mb-12 grid grid-cols-2 md:grid-cols-3 gap-px bg-rule/20 max-w-2xl reveal reveal-1">
-      {cards.map((card) => (
-        <StatCard key={card.label} label={card.label} value={card.value} />
+    <div className="mb-12 grid grid-cols-2 md:grid-cols-3 gap-px bg-rule/20 max-w-2xl">
+      {cards.map((card, i) => (
+        <div
+          key={card.label}
+          className="card-float"
+          style={{ animationDelay: `${i * 80}ms` }}
+        >
+          <StatCard label={card.label} value={card.value} />
+        </div>
       ))}
     </div>
   );

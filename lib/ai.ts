@@ -14,7 +14,7 @@
 //  Kept for backward compatibility with existing call sites.
 // ────────────────────────────────────────────────────────────
 
-import { aiFetch } from "./ai/client";
+import { aiFetch, aiFetchStream } from "./ai/client";
 import type { AIConfig, ExtractedWord } from "@/types";
 
 export interface ChatMessage {
@@ -46,12 +46,14 @@ export async function chatCompletion(
 
 export async function extractWordsFromImage(
   base64: string,
-  _config: AIConfig
+  _config: AIConfig,
+  signal?: AbortSignal
 ): Promise<ExtractedWord[]> {
   try {
     const data = await aiFetch<{ words: ExtractedWord[] }>(
       "/api/ai/extract",
-      { image: base64 }
+      { image: base64 },
+      { signal }
     );
     return data.words ?? [];
   } catch (e) {
@@ -88,19 +90,75 @@ export async function generateReadingPassage(
   _config: AIConfig,
   onChunk?: (text: string) => void
 ): Promise<ReadingPassageResult> {
+  // Use streaming mode when a callback is provided
+  if (onChunk) {
+    try {
+      const stream = await aiFetchStream("/api/ai/passage", {
+        words: vocabulary,
+        difficulty,
+      });
+
+      const reader = stream.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = "";
+      let result: ReadingPassageResult = { title: "", content: "", translation: "" };
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const text = decoder.decode(value, { stream: true });
+        // Parse SSE events
+        const lines = text.split("\n");
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed || !trimmed.startsWith("data: ")) continue;
+          const data = trimmed.slice(6);
+
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed.done) {
+              // Final event with complete result
+              if (parsed.title && parsed.content) {
+                result = {
+                  title: parsed.title,
+                  content: parsed.content,
+                  translation: parsed.translation ?? "",
+                };
+              }
+            } else if (parsed.chunk) {
+              // Progressive text chunk
+              accumulated += parsed.chunk;
+              onChunk(accumulated);
+            }
+          } catch {
+            // ignore parse errors
+          }
+        }
+      }
+
+      // If we got a result from the final event, use it
+      if (result.content) {
+        return result;
+      }
+      // Otherwise, use accumulated content as fallback
+      return { title: "Reading", content: accumulated, translation: "" };
+    } catch (e) {
+      console.error("generateReadingPassage stream failed", e);
+      onChunk("");
+      return { title: "Reading", content: "", translation: "" };
+    }
+  }
+
+  // Non-streaming fallback
   try {
     const data = await aiFetch<ReadingPassageResult>("/api/ai/passage", {
       words: vocabulary,
       difficulty,
     });
-    // Server returns a single JSON; emulate streaming by emitting
-    // a single chunk if a callback was provided. This preserves the
-    // original streaming UX contract for page callers.
-    if (onChunk) onChunk(data.content);
     return data;
   } catch (e) {
     console.error("generateReadingPassage failed", e);
-    if (onChunk) onChunk("");
     return { title: "Reading", content: "", translation: "" };
   }
 }
